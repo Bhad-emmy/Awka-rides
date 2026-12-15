@@ -2,6 +2,43 @@ const API_BASE = document.querySelector('meta[name="awka-api-base"]')?.content |
 const state = { rides: [], selectedRide: null, drivers: [], selectedDriverId: null, map: null, markers: [], mutationInProgress: false };
 let csrfToken = null;
 const $ = (selector) => document.querySelector(selector);
+function setDispatcherView(name, { focus = false } = {}) {
+    const tabs = Array.from(document.querySelectorAll("[data-dispatcher-tab]"));
+    const panels = Array.from(document.querySelectorAll("[data-dispatcher-panel]"));
+    const selectedTab = tabs.find((tab) => tab.dataset.dispatcherTab === name);
+    if (!selectedTab) return;
+
+    tabs.forEach((tab) => {
+        const selected = tab === selectedTab;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+    });
+    panels.forEach((panel) => {
+        panel.hidden = panel.dataset.dispatcherPanel !== name;
+    });
+    if (focus) selectedTab.focus();
+    if (name === "dispatch" && state.map) {
+        requestAnimationFrame(() => state.map?.invalidateSize?.());
+    }
+}
+
+const dispatcherTabList = document.querySelector("[data-dispatcher-tablist]");
+dispatcherTabList?.querySelectorAll("[data-dispatcher-tab]").forEach((tab) => {
+    tab.addEventListener("click", () => setDispatcherView(tab.dataset.dispatcherTab));
+});
+dispatcherTabList?.addEventListener("keydown", (event) => {
+    const tabs = Array.from(dispatcherTabList.querySelectorAll("[data-dispatcher-tab]"));
+    const currentIndex = tabs.indexOf(document.activeElement);
+    let nextIndex = -1;
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+    if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = tabs.length - 1;
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    setDispatcherView(tabs[nextIndex].dataset.dispatcherTab, { focus: true });
+});
+
 const statusClass = (status) => String(status || "").replaceAll(" ", "-");
 const display = (value) => value === null || value === undefined || value === "" ? "Not provided" : String(value);
 const html = (value) => display(value).replace(/[&<>"']/g, (character) => ({
@@ -379,8 +416,9 @@ $("#create-driver-form").addEventListener("submit", async (event) => {
         refreshGeneratedDriverId();
         await refreshPaystackDriverChoices(result.driverId);
         await loadDriverPinManager();
+        setDispatcherView("payments");
         document.getElementById("driver-paystack-setup").scrollIntoView({behavior:"smooth",block:"start"});
-        setFeedback("Driver registered successfully. They can sign in with their phone and PIN. Verify their receiving bank below for end-of-day manual payouts.", true);
+        setFeedback("Driver registered successfully. They can sign in with their phone and PIN. Open Payments to verify their receiving bank for end-of-day payouts.", true);
         if (state.selectedRide) await loadDrivers();
     } catch (error) {
         setFeedback(error.message || "Could not create driver account. Check whether this generated ID already exists.");
