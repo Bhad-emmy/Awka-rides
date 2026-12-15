@@ -293,3 +293,18 @@ button:not(:disabled):active,.button:not([aria-disabled="true"]):active{transfor
     box-shadow:0 24px 72px rgba(16,50,30,.12);
   }
 }
+
+
+/* Dispatcher workspace tabs keep ride operations in view and group setup tools by task. */
+.dispatcher-page .dispatcher-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.dispatcher-page .dispatcher-tab{display:flex;min-width:0;min-height:64px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:11px 15px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--dark);text-align:left;cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.dispatcher-page .dispatcher-tab span{font-weight:700}
+.dispatcher-page .dispatcher-tab small{color:var(--muted);font-size:12px;line-height:1.25}
+.dispatcher-page .dispatcher-tab[aria-selected="true"]{border-color:var(--green);background:#f0fdf4;color:#14532d;box-shadow:inset 0 0 0 1px var(--green)}
+.dispatcher-page .dispatcher-tab:focus-visible{outline:3px solid rgba(33,163,102,.3);outline-offset:2px}
+.dispatcher-page .dispatcher-view[hidden]{display:none!important}
+@media(max-width:600px){
+  .dispatcher-page .dispatcher-nav{gap:6px;margin:12px 0}
+  .dispatcher-page .dispatcher-tab{min-height:58px;padding:9px 10px}
+  .dispatcher-page .dispatcher-tab small{font-size:10px}
+}
